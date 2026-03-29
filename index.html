@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Morayo's Math Worksheet: Area of Circles</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-50 min-h-screen font-sans text-slate-800 pb-12">
+
+    <!-- Header -->
+    <header class="bg-blue-700 text-white py-8 px-4 shadow-md">
+        <div class="max-w-4xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-3xl font-bold flex items-center gap-3">
+                    <i data-lucide="circle-dashed" class="w-8 h-8"></i>
+                    Geometry: Area of Circles
+                </h1>
+                <p class="text-blue-100 mt-2 text-lg">Grade 7 Interactive Worksheet prepared for Morayo</p>
+            </div>
+            <div class="bg-blue-800/50 px-6 py-3 rounded-xl border border-blue-600/50 text-center">
+                <div class="text-sm text-blue-200 font-semibold uppercase tracking-wider">Total Score</div>
+                <div class="text-3xl font-black" id="score-display">0 / 25</div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto mt-8 px-4">
+        
+        <!-- Golden Rules Section -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-8 border-l-8 border-l-yellow-400">
+            <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+                <i data-lucide="lightbulb" class="w-6 h-6 text-yellow-500"></i>
+                The Golden Rules
+            </h2>
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                    <p class="font-bold text-slate-700 mb-2">The Formula:</p>
+                    <p class="text-xl font-mono text-blue-600 font-bold bg-blue-50 py-2 px-3 rounded text-center">Area = 3.14 × radius × radius</p>
+                </div>
+                <div class="bg-red-50 p-4 rounded-xl border border-red-100">
+                    <p class="font-bold text-red-700 mb-2">The Diameter Trap!</p>
+                    <p class="text-red-600">If you are given the full line (diameter), you <strong class="underline">MUST divide it by 2</strong> to find the radius before doing any math!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dynamic Questions Container -->
+        <div id="worksheet-container" class="space-y-6">
+            <!-- Questions injected via JS -->
+        </div>
+
+    </main>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Worksheet Data based on the LaTeX Presentation
+        const questions = [
+            { id: 1, type: 'radius', given: 4, text: "A circle has a <strong>radius</strong> of 4 units.", correctRadius: 4, correctRadiusSquared: 16, correctArea: 50.24 },
+            { id: 2, type: 'radius', given: 10, text: "A circle has a <strong>radius</strong> of 10 units.", correctRadius: 10, correctRadiusSquared: 100, correctArea: 314 },
+            { id: 3, type: 'radius', given: 5, text: "A circle has a <strong>radius</strong> of 5 units.", correctRadius: 5, correctRadiusSquared: 25, correctArea: 78.5 },
+            { id: 4, type: 'radius', given: 9, text: "A circle has a <strong>radius</strong> of 9 units.", correctRadius: 9, correctRadiusSquared: 81, correctArea: 254.34 },
+            { id: 5, type: 'diameter', given: 20, text: "🚨 WATCH OUT: A circle has a <strong>diameter</strong> of 20 units.", correctRadius: 10, correctRadiusSquared: 100, correctArea: 314 },
+            { id: 6, type: 'diameter', given: 12, text: "🚨 WATCH OUT: A circle has a <strong>diameter</strong> of 12 units.", correctRadius: 6, correctRadiusSquared: 36, correctArea: 113.04 },
+            { id: 7, type: 'diameter', given: 16, text: "🍕 REAL WORLD: A circular pizza has a <strong>diameter</strong> of 16 inches. What is the total area?", correctRadius: 8, correctRadiusSquared: 64, correctArea: 200.96 },
+            { id: 8, type: 'radius', given: 2, text: "A circle has a <strong>radius</strong> of 2 units.", correctRadius: 2, correctRadiusSquared: 4, correctArea: 12.56 },
+            { id: 9, type: 'radius', given: 3, text: "A circle has a <strong>radius</strong> of 3 units.", correctRadius: 3, correctRadiusSquared: 9, correctArea: 28.26 },
+            { id: 10, type: 'radius', given: 7, text: "A circle has a <strong>radius</strong> of 7 units.", correctRadius: 7, correctRadiusSquared: 49, correctArea: 153.86 },
+            { id: 11, type: 'radius', given: 1, text: "A circle has a <strong>radius</strong> of 1 unit.", correctRadius: 1, correctRadiusSquared: 1, correctArea: 3.14 },
+            { id: 12, type: 'diameter', given: 14, text: "🚨 WATCH OUT: A circle has a <strong>diameter</strong> of 14 units.", correctRadius: 7, correctRadiusSquared: 49, correctArea: 153.86 },
+            { id: 13, type: 'diameter', given: 8, text: "🚨 WATCH OUT: A circle has a <strong>diameter</strong> of 8 units.", correctRadius: 4, correctRadiusSquared: 16, correctArea: 50.24 },
+            { id: 14, type: 'diameter', given: 10, text: "🚨 WATCH OUT: A circle has a <strong>diameter</strong> of 10 units.", correctRadius: 5, correctRadiusSquared: 25, correctArea: 78.5 },
+            { id: 15, type: 'diameter', given: 18, text: "🚨 WATCH OUT: A circle has a <strong>diameter</strong> of 18 units.", correctRadius: 9, correctRadiusSquared: 81, correctArea: 254.34 },
+            { id: 16, type: 'radius', given: 11, text: "A circle has a <strong>radius</strong> of 11 units.", correctRadius: 11, correctRadiusSquared: 121, correctArea: 379.94 },
+            { id: 17, type: 'radius', given: 12, text: "A circle has a <strong>radius</strong> of 12 units.", correctRadius: 12, correctRadiusSquared: 144, correctArea: 452.16 },
+            { id: 18, type: 'diameter', given: 24, text: "🏀 REAL WORLD: A basketball hoop has a <strong>diameter</strong> of 24 inches. What is the area?", correctRadius: 12, correctRadiusSquared: 144, correctArea: 452.16 },
+            { id: 19, type: 'radius', given: 20, text: "A circle has a <strong>radius</strong> of 20 units.", correctRadius: 20, correctRadiusSquared: 400, correctArea: 1256 },
+            { id: 20, type: 'diameter', given: 40, text: "🚨 WATCH OUT: A circle has a <strong>diameter</strong> of 40 units.", correctRadius: 20, correctRadiusSquared: 400, correctArea: 1256 },
+            { id: 21, type: 'radius', given: 8, text: "A circle has a <strong>radius</strong> of 8 units.", correctRadius: 8, correctRadiusSquared: 64, correctArea: 200.96 },
+            { id: 22, type: 'diameter', given: 22, text: "🚨 WATCH OUT: A circle has a <strong>diameter</strong> of 22 units.", correctRadius: 11, correctRadiusSquared: 121, correctArea: 379.94 },
+            { id: 23, type: 'radius', given: 15, text: "A circle has a <strong>radius</strong> of 15 units.", correctRadius: 15, correctRadiusSquared: 225, correctArea: 706.5 },
+            { id: 24, type: 'diameter', given: 30, text: "🚨 WATCH OUT: A circle has a <strong>diameter</strong> of 30 units.", correctRadius: 15, correctRadiusSquared: 225, correctArea: 706.5 },
+            { id: 25, type: 'diameter', given: 2, text: "🔘 REAL WORLD: A small round button has a <strong>diameter</strong> of 2 cm. What is the area?", correctRadius: 1, correctRadiusSquared: 1, correctArea: 3.14 }
+        ];
+
+        let score = 0;
+        let answeredQuestions = new Set();
+
+        const container = document.getElementById('worksheet-container');
+        const scoreDisplay = document.getElementById('score-display');
+
+        function renderWorksheet() {
+            questions.forEach((q, index) => {
+                const card = document.createElement('div');
+                card.id = `card-${q.id}`;
+                const isLocked = index > 0;
+                card.className = `bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden relative transition-all duration-700 ${isLocked ? 'opacity-50 grayscale pointer-events-none' : ''}`;
+                
+                const headerBg = q.type === 'diameter' ? 'bg-red-50 border-b border-red-100' : 'bg-slate-50 border-b border-slate-100';
+                const numberColor = q.type === 'diameter' ? 'text-red-600' : 'text-blue-600';
+
+                card.innerHTML = `
+                    <div id="overlay-${q.id}" class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/50 backdrop-blur-[2px] transition-all duration-500 ${isLocked ? 'opacity-100' : 'opacity-0 hidden'}">
+                        <i data-lucide="lock" class="w-16 h-16 text-slate-700 mb-3 drop-shadow-md"></i>
+                        <span class="text-slate-800 font-black text-2xl tracking-wide drop-shadow-md">LOCKED</span>
+                    </div>
+                    <div class="${headerBg} p-5 flex items-start gap-4">
+                        <div class="${numberColor} font-black text-2xl w-8 h-8 flex items-center justify-center shrink-0">
+                            ${index + 1}.
+                        </div>
+                        <div class="text-lg text-slate-800 pt-1">
+                            ${q.text}
+                        </div>
+                    </div>
+                    
+                    <div class="p-6">
+                        <div class="grid md:grid-cols-3 gap-6">
+                            <!-- Step 1 -->
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-500 mb-2">Step 1: Find True Radius</label>
+                                <div class="relative">
+                                    <input type="number" id="q${q.id}-r" class="w-full bg-slate-50 border-2 border-slate-200 rounded-lg px-4 py-3 outline-none focus:border-blue-500 transition-colors text-lg font-mono font-bold text-center" placeholder="?">
+                                    <span class="absolute right-3 top-3 text-slate-400">units</span>
+                                </div>
+                            </div>
+                            <!-- Step 2 -->
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-500 mb-2">Step 2: Radius Squared (r × r)</label>
+                                <input type="number" id="q${q.id}-r2" class="w-full bg-slate-50 border-2 border-slate-200 rounded-lg px-4 py-3 outline-none focus:border-blue-500 transition-colors text-lg font-mono font-bold text-center" placeholder="?">
+                            </div>
+                            <!-- Step 3 -->
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-500 mb-2">Step 3: Area (3.14 × r²)</label>
+                                <input type="number" step="0.01" id="q${q.id}-area" class="w-full bg-slate-50 border-2 border-slate-200 rounded-lg px-4 py-3 outline-none focus:border-blue-500 transition-colors text-lg font-mono font-bold text-center text-blue-700" placeholder="?">
+                            </div>
+                        </div>
+
+                        <div class="mt-6 flex items-center justify-between border-t border-slate-100 pt-6">
+                            <button onclick="checkAnswer(${q.id})" id="btn-${q.id}" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-xl transition-all shadow-md active:scale-95 flex items-center gap-2">
+                                Check My Answer
+                            </button>
+                            <div id="feedback-${q.id}" class="text-lg font-bold hidden flex items-center gap-2"></div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            
+            // Ensure lock icons render properly on load
+            lucide.createIcons();
+        }
+
+        window.checkAnswer = function(id) {
+            const index = questions.findIndex(question => question.id === id);
+            const q = questions[index];
+            
+            // Get user inputs
+            const inputR = parseFloat(document.getElementById(`q${id}-r`).value);
+            const inputR2 = parseFloat(document.getElementById(`q${id}-r2`).value);
+            const inputArea = parseFloat(document.getElementById(`q${id}-area`).value);
+            
+            const feedbackEl = document.getElementById(`feedback-${id}`);
+            const btnEl = document.getElementById(`btn-${id}`);
+
+            // Validation logic
+            let errors = [];
+            if (inputR !== q.correctRadius) errors.push("Step 1 is incorrect. Check your radius.");
+            else if (inputR2 !== q.correctRadiusSquared) errors.push(`Step 2 is incorrect. What is ${q.correctRadius} × ${q.correctRadius}?`);
+            else if (inputArea !== q.correctArea) errors.push(`Step 3 is incorrect. Multiply 3.14 by ${q.correctRadiusSquared}.`);
+
+            feedbackEl.classList.remove('hidden');
+
+            if (errors.length === 0) {
+                // Correct!
+                feedbackEl.innerHTML = `<i data-lucide="check-circle" class="w-6 h-6"></i> Excellent!`;
+                feedbackEl.className = "text-lg font-bold flex items-center gap-2 text-green-600 bg-green-50 px-4 py-2 rounded-lg";
+                btnEl.disabled = true;
+                btnEl.className = "bg-slate-300 text-slate-500 font-bold py-3 px-8 rounded-xl cursor-not-allowed flex items-center gap-2";
+                btnEl.innerHTML = "Completed";
+                
+                // Disable inputs
+                document.getElementById(`q${id}-r`).disabled = true;
+                document.getElementById(`q${id}-r2`).disabled = true;
+                document.getElementById(`q${id}-area`).disabled = true;
+
+                if (!answeredQuestions.has(id)) {
+                    answeredQuestions.add(id);
+                    score++;
+                    scoreDisplay.innerText = `${score} / ${questions.length}`;
+                    
+                    // Re-render icons for dynamically added HTML
+                    lucide.createIcons();
+
+                    // UNLOCK NEXT QUESTION
+                    const nextIndex = index + 1;
+                    if (nextIndex < questions.length) {
+                        const nextCard = document.getElementById(`card-${questions[nextIndex].id}`);
+                        const nextOverlay = document.getElementById(`overlay-${questions[nextIndex].id}`);
+                        
+                        if (nextCard && nextOverlay) {
+                            nextCard.classList.remove('opacity-50', 'grayscale', 'pointer-events-none');
+                            nextOverlay.classList.remove('opacity-100');
+                            nextOverlay.classList.add('opacity-0');
+                            setTimeout(() => nextOverlay.classList.add('hidden'), 500);
+                            
+                            setTimeout(() => {
+                                nextCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            }, 600);
+                        }
+                    }
+                }
+
+                // Check for completion
+                if (score === questions.length) {
+                    setTimeout(() => {
+                        alert("Outstanding job, Morayo! You have successfully completed all the exercises and avoided the diameter trap!");
+                    }, 500);
+                }
+
+            } else {
+                // Incorrect
+                feedbackEl.innerHTML = `<i data-lucide="x-circle" class="w-6 h-6"></i> ${errors[0]}`;
+                feedbackEl.className = "text-lg font-bold flex items-center gap-2 text-red-600 bg-red-50 px-4 py-2 rounded-lg";
+                lucide.createIcons();
+            }
+        };
+
+        // Initialize Worksheet
+        renderWorksheet();
+    </script>
+</body>
+</html>
